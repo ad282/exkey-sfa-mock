@@ -4,3 +4,4 @@ body.out header.top,body.out .side,body.out main,body.out #assistant{display:non
 .pager{display:flex;gap:10px;align-items:center;padding:12px;color:var(--ink2)}
 .prog{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin-top:18px}.prog b{display:block;height:3px;background:var(--lime);width:0;transition:width .3s}
 .memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;color:var(--ink2);max-height:150px;overflow:auto}
+.ph .r select{width:auto}

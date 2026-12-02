@@ -1,6 +1,6 @@
 /* 通信とデータ。業務データはブラウザに保存しない（画面を閉じると消える） */
 let READY=false,ME=null,SET={},USERS=[],SFU={},TODAY='',TOKEN=null,STAMP={};
-const DB={acc:new Map(),con:new Map(),deal:new Map(),mon:new Map(),act:new Map(),mtg:new Map(),lead:new Map()};
+const DB={acc:new Map(),con:new Map(),deal:new Map(),mon:new Map(),act:new Map(),mtg:new Map(),cal:new Map(),lead:new Map()};
 const IX={};
 let PHASES=[{name:'商談見極め',pct:10,kind:'進行中'},{name:'課題ニーズのヒアリング',pct:30,kind:'進行中'},{name:'提案のメリット・価値に共感',pct:50,kind:'進行中'},{name:'意思決定者に価値を認識',pct:70,kind:'進行中'},{name:'最終交渉',pct:90,kind:'進行中'},{name:'申込書受け入れ',pct:100,kind:'受注'},{name:'失注',pct:0,kind:'失注'}];
 const WON=5,LOST=6;
@@ -15,7 +15,7 @@ const REC=r=>r;
 function put(col,r){if(r._del)DB[col].delete(r.id);else DB[col].set(r.id,r)}
 async function loadCol(col,delta){const j=await call('load',col,delta?STAMP[col]:null);(await unz(j.z)).forEach(r=>put(col,r));STAMP[col]=j.at}
 const grp=(m,k)=>{const o=new Map();for(const r of m.values()){const v=r[k];if(!v)continue;const a=o.get(v);a?a.push(r):o.set(v,[r])}return o};
-function index(){IX.dealAcc=grp(DB.deal,'acc');IX.conAcc=grp(DB.con,'acc');IX.monDeal=grp(DB.mon,'deal');IX.actDeal=grp(DB.act,'deal');IX.actAcc=grp(DB.act,'acc');IX.mtgDeal=grp(DB.mtg,'deal');
+function index(){IX.dealAcc=grp(DB.deal,'acc');IX.conAcc=grp(DB.con,'acc');IX.monDeal=grp(DB.mon,'deal');IX.actDeal=grp(DB.act,'deal');IX.actAcc=grp(DB.act,'acc');IX.mtgDeal=grp(DB.mtg,'deal');IX.mtgEv=grp(DB.mtg,'ev');
  IX.last=new Map();for(const a of DB.act.values())if(a.d&&a.d<=TODAY)for(const k of [a.deal,a.acc])if(k&&(IX.last.get(k)||'')<a.d)IX.last.set(k,a.d);
  for(const m of DB.mtg.values())for(const k of [m.deal,m.acc])if(k&&(IX.last.get(k)||'')<m.d)IX.last.set(k,m.d)}
 const acc=id=>DB.acc.get(id),aname=id=>acc(id)?.v.name||'（取引先なし）',dealById=id=>DB.deal.get(id);
@@ -50,9 +50,9 @@ const KEY='exkey-sfa-token';
 async function enter(t,keep){TOKEN=t;try{sessionStorage.setItem(KEY,t);keep?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch(e){}await start()}
 async function start(){const g=document.getElementById('gate');document.body.classList.add('out');g.innerHTML='<section class="panel login"><a class="logo">ExKey<b>SFA</b></a><p id="lt">データを読み込んでいます</p><div class="prog"><b></b></div></section>';
  TODAY=jst().slice(0,10);const b=await call('boot');ME=b.me;SET=b.set||{};USERS=b.users;SFU={};(SET.sfusers||[]).forEach(u=>SFU[u.id]=u.name);if(SET.phases?.list)PHASES=SET.phases.list;applyFields();
- READY=false;const L=['acc','con','deal','mon','mtg'];let n=0;await Promise.all(L.map(c=>loadCol(c).then(()=>{n++;const x=g.querySelector('.prog b');if(x)x.style.width=n/L.length*100+'%'})));
+ READY=false;const L=['acc','con','deal','mon','mtg','cal'];let n=0;await Promise.all(L.map(c=>loadCol(c).then(()=>{n++;const x=g.querySelector('.prog b');if(x)x.style.width=n/L.length*100+'%'})));
  index();document.body.classList.remove('out');g.innerHTML='';document.querySelector('.me').innerHTML=av(ME.sf||ME.id);stamp();route();
  loadCol('act').then(()=>{if(!ME)return;READY=true;index();const f=document.activeElement;if(!document.getElementById('layer').innerHTML&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))redraw();else nav()},e=>{if(ME)toast('活動記録を読み込めませんでした。右上の更新を押してください')})}
 const stamp=()=>{document.getElementById('sync').textContent=`${ME.name}　${now()} 時点`};
-async function refresh(){await Promise.all(['acc','con','deal','mon','act','mtg'].map(c=>loadCol(c,true)));READY=true;index();stamp()}
+async function refresh(){await Promise.all(['acc','con','deal','mon','act','mtg','cal'].map(c=>loadCol(c,true)));READY=true;index();stamp()}
 function signOut(expired){const t=TOKEN;TOKEN=null;ME=null;for(const k in DB)DB[k].clear();try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(t&&!expired)api({action:'logout',token:t}).catch(()=>{});gateMode='login';document.getElementById('layer').innerHTML='';document.getElementById('main').innerHTML='';gate(expired?'ログインの有効期限が切れました。もう一度ログインしてください':'')}
