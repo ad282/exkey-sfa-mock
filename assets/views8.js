@@ -30,4 +30,5 @@ ACT.mgOk=(d,el)=>{const a=accBy($('#mgA').value.trim());if(!a){toast('取引先�
 const arCard=()=>{const L=myEv(TODAY).filter(e=>isBiz(e)&&!e.skip&&!evMin(e)),on=arOn(),n=L.filter(e=>arMine(e)&&!past(e)).length;return `<section class="panel ai brief"><span class="ibox ai">${ic('mic')}</span><div class="tx"><b>${on?`自動録音：オン（この${PHONE?'スマホ':'パソコン'}）`:'自動録音：オフ'}</b><div class="sub">${on?`今日これから録音する予定は${n}件です。SFAを開いたままにしてください`:`オンにすると、予定の時刻に録音が始まり、議事録とAIの要約まで自動で進みます`}</div></div><button class="btn ${on?'':'lime'}" data-act="arSet">${on?'止める':'自動録音を使う'}</button></section>`};
 /* 連携の状態：自動処理が最後に動いた時刻 */
 const agAt=k=>{const t=SET._agent?.[k];return t?t.replace('T',' ').slice(5,16).replace('-','/'):''};
+const agHour=()=>{const h=+now().slice(0,2);return !'日土'.includes(wd(TODAY))&&h>=12&&h<=20};
 const agFresh=(k,h)=>{const t=SET._agent?.[k];return !!t&&(Date.parse(t.slice(0,19)+'+09:00')>Date.now()-h*36e5)};
