@@ -14,13 +14,14 @@ const pending=()=>APPROVALS.filter(a=>!a.done);
 const VIEWS={},ACT={};
 const NAV=[
  ['',[['home','layout-dashboard','ホーム'],['approvals','inbox','承認センター']]],
- ['AIが動く',[['meetings','video','会議・議事録'],['quality','shield-check','入力漏れゼロ'],['greetings','gift','季節のあいさつ'],['agents','bot','AIエージェント']]],
- ['営業',[['deals','handshake','商談'],['accounts','building-2','取引先'],['contacts','contact','責任者・名刺'],['leads','users','リード'],['activities','activity','活動記録']]],
- ['売上',[['sales','coins','月次売上'],['reports','chart-column','レポート']]],
- ['配信・管理',[['mail','send','メール配信'],['settings','settings','設定']]],
+ ['秘書',[['secretary','calendar-check','AI秘書'],['meetings','video','会議・議事録'],['tasks','list-checks','AIタスク・後追い']]],
+ ['営業サポート',[['support','file-text','資料・企業調査'],['care','gift','顧客フォロー'],['mail','send','メール配信'],['quality','shield-check','入力漏れゼロ']]],
+ ['営業マネジメント',[['team','target','チーム・目標'],['sales','coins','月次売上'],['reports','chart-column','レポート']]],
+ ['顧客データ',[['deals','handshake','商談'],['accounts','building-2','取引先'],['contacts','contact','責任者・名刺'],['leads','users','リード'],['activities','activity','活動記録']]],
+ ['管理',[['agents','bot','AIエージェント'],['settings','settings','設定']]],
 ];
 function nav(){const cur=(location.hash.slice(2)||'home').split('/')[0];
- $('#nav').innerHTML=NAV.map(([h,xs])=>(h?`<h3>${h}</h3>`:'')+xs.map(([k,i,l])=>{const n=k==='approvals'?pending().length:k==='quality'?openDeals().reduce((s,d)=>s+missing(d).length,0):0;return `<a href="#/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}${n?`<em>${n}</em>`:''}</a>`}).join('')).join('');
+ $('#nav').innerHTML=NAV.map(([h,xs])=>(h?`<h3>${h}</h3>`:'')+xs.map(([k,i,l])=>{const n=k==='approvals'?pending().length:k==='secretary'?REPLY.length:k==='tasks'?tkOpen().length+CALLS.length:k==='quality'?openDeals().reduce((s,d)=>s+missing(d).length,0):0;return `<a href="#/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}${n?`<em>${n}</em>`:''}</a>`}).join('')).join('');
  $('.bell').innerHTML=ic('bell')+(pending().length?`<span class="dot">${pending().length}</span>`:'');}
 function route(){closeLayer();const [k,id,sub]=(location.hash.slice(2)||'home').split('/');document.body.classList.remove('shownav');
  const v=VIEWS[k]||VIEWS.home;$('#main').innerHTML=v(id,sub);$('#main').classList.remove('in');void $('#main').offsetWidth;$('#main').classList.add('in');roll();nav();window.scrollTo(0,0);(VIEWS[k+'$']||(()=>{}))(id);}
@@ -38,7 +39,7 @@ const closeLayer=()=>{$('#layer').innerHTML=''};
 function modal(title,body,foot='',w=''){ $('#layer').innerHTML=`<div class="ov" data-act="ovClose"><div class="modal ${w}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h2>${esc(title)}</h2><button class="icon-btn" data-act="close" aria-label="閉じる">${ic('x')}</button></header><div class="in">${body}</div>${foot?`<footer>${foot}</footer>`:''}</div></div>`;$('#layer .modal').querySelector('input,textarea,select')?.focus()}
 ACT.close=closeLayer;ACT.ovClose=(d,el,e)=>{if(e.target===el)closeLayer()};
 ACT.toggleNav=()=>{document.body.classList.toggle(innerWidth<=860?'shownav':'nonav')};
-ACT.meMenu=()=>modal('ログイン中のアカウント',`<p>中村 葵（営業1課・社員）</p><p class="sub">Google とサイボウズに連携済み。画面右下のAIに、声または文字で指示できます。</p>`,`<button class="btn p" data-act="close">閉じる</button>`);
+ACT.meMenu=()=>modal('ログイン中のアカウント',`<p>内田（管理者）</p><p class="sub">Google とサイボウズに連携済み。画面右下のAIに、声または文字で指示できます。</p>`,`<button class="btn p" data-act="close">閉じる</button>`);
 const hd=(t,p,r='',crumb='')=>`<div class="ph"><div>${crumb}<h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${r?`<div class="r">${r}</div>`:''}</div>`;
 const crumb=(h,l)=>`<a class="crumb" href="${h}">${l}</a>`;
 const panel=(t,b,r='',c='')=>`<section class="panel ${c}">${t?`<div class="hd">${t}${r?`<span class="r">${r}</span>`:''}</div>`:''}<div class="bd">${b}</div></section>`;

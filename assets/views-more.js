@@ -10,7 +10,7 @@ let rp={k:'ach',per:'今月',a:'2026-12',b:'2026-12'};
 const REPS=[['ach','売上・粗利の達成状況'],['prog','商談の進捗'],['renew','サービス更新の予定'],['list','顧客リストの書き出し'],['lead','共催リードの一覧'],['call','メール・架電用リスト'],['act','営業活動の件数']];
 const PER={今月:['2026-12','2026-12'],先月:['2026-11','2026-11'],来月:['2027-01','2027-01'],今期:['2026-01','2026-12']};
 function repData(){const [a,b]=rp.per==='任意'?[rp.a,rp.b]:PER[rp.per],n=monthsOf(a+'-01',b+'-01');const inP=x=>x&&x.slice(0,7)>=a&&x.slice(0,7)<=b;
- if(rp.k==='ach'){return [['担当','売上','粗利','目標','達成率'],...USERS.slice(0,6).map(u=>{const L=rowsIn(a,b).filter(r=>r.owner===u.id),s=sum(L,'sales');return [u.name,yen(s),yen(sum(L,'gp')),yen(GOALS[u.id]*n),Math.round(s/(GOALS[u.id]*n)*100)+'%']})]}
+ if(rp.k==='ach'){return [['担当','売上','粗利','目標','達成率'],...SALES.map(u=>{const L=rowsIn(a,b).filter(r=>r.owner===u.id),s=sum(L,'sales');return [u.name,yen(s),yen(sum(L,'gp')),yen(GOALS[u.id]*n),Math.round(s/(GOALS[u.id]*n)*100)+'%']})]}
  if(rp.k==='prog')return [['取引先','商談','フェーズ','AI確度','月額売上','完了予定日','担当'],...openDeals().filter(d=>inP(d.v.close)).map(d=>[short(aname(d.acc)),d.v.name,PHASES[d.phase].name,aiPct(d)+'%',yen(d.v.ms),d.v.close,usr(d.owner).name])];
  if(rp.k==='renew')return [['取引先','サービス','終了日','月額売上','更新回数','担当','AIの準備'],...DEALS.filter(d=>d.phase===WON&&!d.v.kaiyaku&&inP(d.v.end)).map(d=>[short(aname(d.acc)),d.v.name,d.v.end,yen(d.v.ms),d.v.renew||'0',usr(d.owner).name,'更新案内を下書き済み'])];
  if(rp.k==='list')return [['取引先','担当者','役職','電話','メール','契約','解約'],...ACCOUNTS.map(x=>{const c=CONTACTS.find(y=>y.acc===x.id)||{};return [x.v.name,c.name||'',c.title||'',c.tel||'',c.mail||'',DEALS.filter(d=>d.acc===x.id&&d.phase===WON).map(d=>d.v.name).join('、'),x.v.kaiyaku?'はい':'']})];
