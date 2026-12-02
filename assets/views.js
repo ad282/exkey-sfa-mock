@@ -2,7 +2,7 @@ const NAV=[['',[['home','layout-dashboard','ホーム'],['tasks','list-checks','
 function nav(){if(!ME)return;const cur=(location.hash.slice(2)||'home').split('/')[0],n=tasksFor(ME.sf).length;
  $('#nav').innerHTML=NAV.map(([h,xs])=>(h?`<h3>${h}</h3>`:'')+xs.map(([k,i,l])=>`<a href="#/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}${k==='tasks'&&n?`<em>${n}</em>`:''}</a>`).join('')).join('');
  $('.bell').innerHTML=ic('bell')+(n?`<span class="dot">${n>99?'99+':n}</span>`:'');$('#rl').innerHTML=ic('refresh-cw')}
-function route(){if(!ME)return;closeLayer();const [k,id,sub]=(location.hash.slice(2)||'home').split('/');document.body.classList.remove('shownav');const v=VIEWS[k]||VIEWS.home;$('#main').innerHTML=v(id,sub);$('#main').classList.remove('in');void $('#main').offsetWidth;$('#main').classList.add('in');roll();nav();window.scrollTo(0,0);(VIEWS[k+'$']||(()=>{}))(id)}
+function route(){if(!ME)return;closeLayer();const [k,id,sub]=(location.hash.slice(2)||'home').split('/');document.body.classList.remove('shownav');const v=VIEWS[k]||VIEWS.home;$('#main').innerHTML=v(id,sub);$('#main').classList.remove('in');void $('#main').offsetWidth;$('#main').classList.add('in');setTimeout(()=>$('#main').classList.remove('in'),700);roll();nav();window.scrollTo(0,0);(VIEWS[k+'$']||(()=>{}))(id)}
 const redraw=()=>{if(!ME)return;const y=scrollY,[k,id,sub]=(location.hash.slice(2)||'home').split('/');$('#main').innerHTML=(VIEWS[k]||VIEWS.home)(id,sub);(VIEWS[k+'$']||(()=>{}))(id);nav();scrollTo(0,y)};
 const go=h=>{if(location.hash===h)route();else location.hash=h};
 const busy=async(f,ok)=>{try{await f();if(ok)toast(ok);redraw()}catch(e){toast(e.message)}};
