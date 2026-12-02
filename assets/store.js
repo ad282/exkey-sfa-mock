@@ -1,5 +1,5 @@
 /* 通信とデータ。業務データはブラウザに保存しない（画面を閉じると消える） */
-let ME=null,SET={},USERS=[],SFU={},TODAY='',TOKEN=null,STAMP={};
+let READY=false,ME=null,SET={},USERS=[],SFU={},TODAY='',TOKEN=null,STAMP={};
 const DB={acc:new Map(),con:new Map(),deal:new Map(),mon:new Map(),act:new Map(),mtg:new Map(),lead:new Map()};
 const IX={};
 let PHASES=[{name:'商談見極め',pct:10,kind:'進行中'},{name:'課題ニーズのヒアリング',pct:30,kind:'進行中'},{name:'提案のメリット・価値に共感',pct:50,kind:'進行中'},{name:'意思決定者に価値を認識',pct:70,kind:'進行中'},{name:'最終交渉',pct:90,kind:'進行中'},{name:'申込書受け入れ',pct:100,kind:'受注'},{name:'失注',pct:0,kind:'失注'}];
@@ -50,8 +50,9 @@ const KEY='exkey-sfa-token';
 async function enter(t,keep){TOKEN=t;try{sessionStorage.setItem(KEY,t);keep?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch(e){}await start()}
 async function start(){const g=document.getElementById('gate');document.body.classList.add('out');g.innerHTML='<section class="panel login"><a class="logo">ExKey<b>SFA</b></a><p id="lt">データを読み込んでいます</p><div class="prog"><b></b></div></section>';
  TODAY=jst().slice(0,10);const b=await call('boot');ME=b.me;SET=b.set||{};USERS=b.users;SFU={};(SET.sfusers||[]).forEach(u=>SFU[u.id]=u.name);if(SET.phases?.list)PHASES=SET.phases.list;applyFields();
- const L=['acc','con','deal','mon','act','mtg'];let n=0;await Promise.all(L.map(c=>loadCol(c).then(()=>{n++;const x=g.querySelector('.prog b');if(x)x.style.width=n/L.length*100+'%'})));
- index();document.body.classList.remove('out');g.innerHTML='';document.querySelector('.me').innerHTML=av(ME.sf||ME.id);stamp();route()}
+ READY=false;const L=['acc','con','deal','mon','mtg'];let n=0;await Promise.all(L.map(c=>loadCol(c).then(()=>{n++;const x=g.querySelector('.prog b');if(x)x.style.width=n/L.length*100+'%'})));
+ index();document.body.classList.remove('out');g.innerHTML='';document.querySelector('.me').innerHTML=av(ME.sf||ME.id);stamp();route();
+ loadCol('act').then(()=>{if(!ME)return;READY=true;index();const f=document.activeElement;if(!document.getElementById('layer').innerHTML&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))redraw();else nav()},e=>{if(ME)toast('活動記録を読み込めませんでした。右上の更新を押してください')})}
 const stamp=()=>{document.getElementById('sync').textContent=`${ME.name}　${now()} 時点`};
-async function refresh(){await Promise.all(['acc','con','deal','mon','act','mtg'].map(c=>loadCol(c,true)));index();stamp()}
+async function refresh(){await Promise.all(['acc','con','deal','mon','act','mtg'].map(c=>loadCol(c,true)));READY=true;index();stamp()}
 function signOut(expired){const t=TOKEN;TOKEN=null;ME=null;for(const k in DB)DB[k].clear();try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(t&&!expired)api({action:'logout',token:t}).catch(()=>{});gateMode='login';document.getElementById('layer').innerHTML='';document.getElementById('main').innerHTML='';gate(expired?'ログインの有効期限が切れました。もう一度ログインしてください':'')}
