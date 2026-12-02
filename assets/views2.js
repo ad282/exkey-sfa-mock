@@ -106,7 +106,7 @@ let NMC=null,NMn=0;const names=()=>{if(NMC&&NMn===IX.rev)return NMC;NMC=[];for(c
 const evAcc=e=>{if(e.acc)return e.acc;if(e.acc==='')return '';const t=norm(e.title);const h=names().find(x=>t.includes(x[0]));return h?h[1]:''};
 const evDeal=e=>{if(e.deal)return dealById(e.deal);const a=evAcc(e);if(!a)return null;const D=ofAcc('dealAcc',a).filter(d=>d.phase<WON);return D.filter(d=>!e.owner||d.owner===e.owner).concat(D)[0]||ofAcc('dealAcc',a).filter(d=>d.phase===WON).sort((x,y)=>(x.v.close||'')<(y.v.close||'')?1:-1)[0]||null};
 const evMin=e=>(IX.mtgEv.get(e.id)||[])[0]||[...(IX.mtgDeal.get(evDeal(e)?.id)||[])].find(m=>m.d===e.d&&!m.ev);
-const isBiz=e=>!!evAcc(e)||/商談|打ち?合わ?せ|MTG|ミーティング|提案|ヒアリング|定例|キックオフ|様|初回/i.test(e.title)&&!/社内|採用|面接|面談/.test(e.title);
+const isBiz=e=>!!evAcc(e)||e.kind!=='会議'&&/商談|打ち?合わ?せ|MTG|ミーティング|提案|ヒアリング|定例|キックオフ|様|初回/i.test(e.title)&&!/社内|採用|面接|面談/.test(e.title);
 const past=e=>e.d<TODAY||(e.d===TODAY&&(e.end||e.tm||'99')<=now());
 const evSt=e=>{const m=evMin(e);if(m)return m.needSum?['ai','sparkles','要約待ち']:m.ai&&!m.ai.ok?['ai','sparkles','確認待ち']:['ok','check','議事録あり'];return e.skip?['','x','対象外']:past(e)?['warn','triangle-alert','議事録なし']:['','clock','予定']};
 const evChip=e=>{const s=evSt(e);return `<span class="chip ${s[0]}">${ic(s[1])}${s[2]}</span>`};
