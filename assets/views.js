@@ -1,6 +1,6 @@
-const NAV=[['',[['home','layout-dashboard','ホーム'],['tasks','list-checks','AIタスク・後追い']]],['営業サポート',[['care','gift','顧客フォロー'],['docs','file-text','資料を作る'],['quality','shield-check','入力漏れゼロ'],['minutes','video','会議・議事録']]],['営業マネジメント',[['team','target','チーム・目標'],['sales','coins','月次売上'],['reports','chart-column','レポート']]],['顧客データ',[['deals','handshake','商談'],['accounts','building-2','取引先'],['contacts','contact','責任者'],['leads','users','リード'],['activities','activity','活動記録']]],['管理',[['settings','settings','設定']]]];
-function nav(){if(!ME)return;const cur=(location.hash.slice(2)||'home').split('/')[0],n=tasksFor(ME.sf).length,w=[...DB.mtg.values()].filter(m=>m.ai&&!m.ai.ok&&m.owner===ME.sf).length;
- $('#nav').innerHTML=NAV.map(([h,xs])=>(h?`<h3>${h}</h3>`:'')+xs.map(([k,i,l])=>`<a href="#/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}${k==='tasks'&&n?`<em>${n}</em>`:''}${k==='minutes'&&w?`<em>${w}</em>`:''}</a>`).join('')).join('');
+const NAV=[['',[['home','layout-dashboard','ホーム'],['tasks','list-checks','AIタスク・後追い']]],['秘書',[['secretary','calendar-check','AI秘書'],['minutes','video','会議・議事録']]],['営業サポート',[['care','gift','顧客フォロー'],['docs','file-text','資料を作る'],['quality','shield-check','入力漏れゼロ']]],['営業マネジメント',[['team','target','チーム・目標'],['sales','coins','月次売上'],['reports','chart-column','レポート']]],['顧客データ',[['deals','handshake','商談'],['accounts','building-2','取引先'],['contacts','contact','責任者'],['leads','users','リード'],['activities','activity','活動記録']]],['管理',[['settings','settings','設定']]]];
+function nav(){if(!ME)return;const cur=(location.hash.slice(2)||'home').split('/')[0],n=tasksFor(ME.sf).length,w=[...DB.mtg.values()].filter(m=>m.ai&&!m.ai.ok&&m.owner===ME.sf).length,sc=scCount();
+ $('#nav').innerHTML=NAV.map(([h,xs])=>(h?`<h3>${h}</h3>`:'')+xs.map(([k,i,l])=>`<a href="#/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}${k==='secretary'&&sc?`<em>${sc}</em>`:''}${k==='tasks'&&n?`<em>${n}</em>`:''}${k==='minutes'&&w?`<em>${w}</em>`:''}</a>`).join('')).join('');
  $('.bell').innerHTML=ic('bell')+(n?`<span class="dot">${n>99?'99+':n}</span>`:'');$('#rl').innerHTML=ic('refresh-cw')}
 function route(){if(!ME)return;closeLayer();const [k,id,sub]=(location.hash.slice(2)||'home').split('/');document.body.classList.remove('shownav');const v=VIEWS[k]||VIEWS.home;$('#main').innerHTML=v(id,sub);$('#main').classList.remove('in');void $('#main').offsetWidth;$('#main').classList.add('in');setTimeout(()=>$('#main').classList.remove('in'),700);roll();nav();window.scrollTo(0,0);(VIEWS[k+'$']||(()=>{}))(id)}
 const redraw=()=>{if(!ME)return;const y=scrollY,[k,id,sub]=(location.hash.slice(2)||'home').split('/');$('#main').innerHTML=(VIEWS[k]||VIEWS.home)(id,sub);(VIEWS[k+'$']||(()=>{}))(id);nav();scrollTo(0,y)};
@@ -67,7 +67,9 @@ ACT.tkSkip=d=>{const t=tkBy(d.id);busy(()=>save('deal',t.d.id,{tk:{[t.k]:TODAY}}
 ACT.tkCall=d=>actForm({deal:d.id.split('_').slice(0,-1).join('_'),k:'電話',task:d.id});
 
 /* ---------- ホーム ---------- */
-let hm={o:null};const monRows=(a,b,o)=>[...DB.mon.values()].filter(m=>m.month>=a&&m.month<=b&&(!o||DB.deal.get(m.deal)?.owner===o));
+let hm={o:null};/* Salesforceの「今月/月次売上合計」と同じ条件（増額・解約・解約顧客を除く） */
+const monOk=m=>{const d=DB.deal.get(m.deal);return d&&d.phase===WON&&!d.v.zougaku&&!d.v.kaiyaku&&!acc(d.acc)?.v.kaiyaku};
+const monRows=(a,b,o,all)=>[...DB.mon.values()].filter(m=>m.month>=a&&m.month<=b&&(all||monOk(m))&&(!o||DB.deal.get(m.deal)?.owner===o));
 const goalOf=u=>+(SET.goals?.[u]||0);
 VIEWS.home=()=>{if(hm.o===null)hm.o='';const M=TODAY.slice(0,7),o=hm.o,r=monRows(M,M,o),s=sum(r,'sales'),g=sum(r,'gp'),goal=o?goalOf(o):members().reduce((t,u)=>t+goalOf(u.sf),0);
  const od=openDeals(o),ph=PHASES.slice(0,5).map((p,i)=>{const x=od.filter(d=>d.phase===i);return {l:p.name,n:x.length,v:x.reduce((t,d)=>t+(d.v.ys||(d.v.ms||0)*12),0)}}),tot=sum(ph,'v')||1,mx=Math.max(1,...ph.map(x=>x.v));
