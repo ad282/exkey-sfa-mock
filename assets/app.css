@@ -1,0 +1,6 @@
+body.out header.top,body.out .side,body.out main,body.out #assistant{display:none}
+#gate{display:none}body.out #gate{display:grid;place-items:center;min-height:100vh;padding:24px}
+.login{width:min(430px,100%);padding:38px 38px 32px}.login .logo{font-size:30px;width:auto;display:block;margin-bottom:4px}.login p{color:var(--ink2);margin-bottom:22px}.login label{display:block;font-size:12.5px;color:var(--ink2);margin:14px 0 5px}.login input[type=password]{background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:0 10px;width:100%}.login input[type=text],.login input[type=password]{height:42px;font-size:15px}.login .btn{width:100%;height:42px;margin-top:20px}.login .err{color:#ffaca2;min-height:22px;margin-top:10px;font-size:13px}.login .lnk{display:block;margin-top:14px;color:var(--teal2);font-size:13px;text-align:left}
+.pager{display:flex;gap:10px;align-items:center;padding:12px;color:var(--ink2)}
+.prog{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin-top:18px}.prog b{display:block;height:3px;background:var(--lime);width:0;transition:width .3s}
+.memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;color:var(--ink2);max-height:150px;overflow:auto}
