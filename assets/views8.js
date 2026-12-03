@@ -53,3 +53,9 @@ ACT.mgOk=(d,el)=>{const m=DB.mtg.get(d.id);el.disabled=true;busy(async()=>{try{c
 /* 重複した取引先をまとめる（管理者）。商談・責任者・活動・予定・議事録を移し、元の名前は別名に残す */
 ACT.mgAcc=d=>{const a=acc(d.id);modal('重複をまとめる',`<p>「${esc(a.v.name)}」の商談・責任者・活動・予定・議事録を、次の取引先に移します。「${esc(a.v.name)}」は一覧から外れ、名前は移した先の別名に残ります。</p><div class="form" style="margin-top:12px"><div><label>まとめる先</label>${accInput('maT')}</div></div>`,`<button class="btn ghost" data-act="close">戻る</button><button class="btn p" data-act="mgAccOk" data-id="${d.id}">まとめる</button>`)};
 ACT.mgAccOk=(d,el)=>{const t=accBy($('#maT').value.trim());if(!t||t.id===d.id){toast('まとめる先を候補から選んでください');return}el.disabled=true;busy(async()=>{try{await call('merge',d.id,t.id);DB.acc.delete(d.id);await refresh();closeLayer();go('#/accounts/'+t.id)}catch(e){el.disabled=false;throw e}},'まとめました')};
+
+/* ===== Salesforceへの同時登録（並行利用の間）：取り込んだものはIDがSalesforceのID。SFAで作ったものは常時起動Macが登録して sf にIDを残す ===== */
+const SFP={acc:'001',con:'003',deal:'006'};
+const sfOf=(ent,r)=>new RegExp('^'+SFP[ent]+'\\w{15}$').test(r.id)?r.id:(r.sf&&r.sf!=='-'?r.sf:'');
+const sfChip=(ent,r)=>{const id=sfOf(ent,r);if(id)return `　<a class="chip ok" href="https://exkey.lightning.force.com/${esc(id)}" target="_blank" rel="noopener">Salesforce ${r.sfHow==='found'?'（既存と結び付け）':''}</a>`;if(r.sf==='-')return `　<span class="chip" title="${esc(r.sfNote||'')}">Salesforceには送らない</span>`;if((r._c||'')<'2026-12-02')return '';return `　<span class="chip warn" title="常時起動Macの自動処理（毎時）がSalesforceにも登録します">Salesforce 登録待ち</span> <button class="btn ghost s" data-act="sfNo" data-ent="${ent}" data-id="${esc(r.id)}">送らない</button>`};
+ACT.sfNo=async d=>{if(!confirm('この'+({acc:'取引先',con:'取引先責任者',deal:'商談'}[d.ent])+'はSalesforceに登録しません。よろしいですか？'))return;try{await save(d.ent,d.id,{sf:'-',sfHow:'skip',sfNote:ME.name+'さんが「送らない」を選択'},'Salesforceに送らない');redraw()}catch(e){toast(e.message)}};
