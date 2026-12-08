@@ -81,7 +81,9 @@ const thxRedraw=()=>{const el=$('#thxD');if(el)el.innerHTML=thxDocs();const b=$(
 /* お礼メールの元になる議事録：その予定の議事録、なければ商談の今日の議事録（AIの案があるものを優先） */
 const thxMin=(e,dl)=>{const L=[...DB.mtg.values()].filter(m=>!m._del&&(e?(m.ev===e.id||(!m.ev&&dl&&m.deal===dl.id&&m.d===e.d)):(dl&&m.deal===dl.id&&m.d===TODAY)));return L.sort((a,b)=>(b.ai?.thx?1:0)-(a.ai?.thx?1:0)||String(b._u||'').localeCompare(a._u||''))[0]||null};
 const thxMailOk=m=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m||'')&&!/@exkey\.jp$/i.test(m);
-ACT.thx=d=>{const e=d.ev?DB.cal.get(d.ev):null,dl=dealById(d.deal||e?.deal),aid=e?.acc||dl?.acc||d.acc,a=acc(aid),cons=ofAcc('conAcc',aid).filter(c=>thxMailOk(c.v.mail)),m=thxMin(e,dl),ax=m?.ai?.thx||null;
+/* 商談の画面から開いたときは、今日のその商談（なければ取引先）の予定を使う（予定のメモのメールを宛先にするため） */
+const thxEvOf=(dl,aid)=>[...DB.cal.values()].filter(x=>!x.off&&x.d===TODAY&&((dl&&x.deal===dl.id)||(aid&&x.acc===aid))).sort((p,q)=>(dl&&q.deal===dl.id?1:0)-(dl&&p.deal===dl.id?1:0)||(q.mail?1:0)-(p.mail?1:0))[0]||null;
+ACT.thx=d=>{const e0=d.ev?DB.cal.get(d.ev):null,dl=dealById(d.deal||e0?.deal),e=e0||thxEvOf(dl,dl?.acc||d.acc),aid=e?.acc||dl?.acc||d.acc,a=acc(aid),cons=ofAcc('conAcc',aid).filter(c=>thxMailOk(c.v.mail)),m=thxMin(e,dl),ax=m?.ai?.thx||null;
  const tn=(e?.title||'').match(/([^\s　:：】]{1,8})[ 　]*(?:様|さん)/),byName=ax?.name&&cons.find(c=>c.v.name.replace(/\s/g,'').includes(ax.name.replace(/\s|様/g,''))),evm=String(e?.mail||'').split(' ').filter(thxMailOk);
  /* 宛先：AIが議事録から決めたもの → サイボウズの予定のメモ → 取引先責任者（AIが選んだ相手、なければ先頭） */
  const to=[[ax?.to,'議事録のAI案'],[evm[0],'サイボウズの予定'],[byName?.v.mail,'取引先責任者'],[cons[0]?.v.mail,'取引先責任者']].find(x=>thxMailOk(x[0]))||['',''];
